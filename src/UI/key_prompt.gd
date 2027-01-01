@@ -7,6 +7,9 @@ extends Control
 # au-dessus du joueur (centré à l'écran) : le regard reste au centre.
 
 const BOX_SIZE := 34.0
+# relief de la grande touche : bordure basse proportionnée à sa taille
+const BOX_RELIEF := 5
+const BOX_RADIUS := 4
 # distance de l'ennemi (en pixels) à partir de laquelle l'anneau commence à se resserrer
 const APPROACH_DISTANCE := 220.0
 const RING_MAX_RADIUS := 30.0
@@ -48,7 +51,8 @@ func _ready():
 	pivot_offset = size / 2
 	_base_y = position.y
 	_box_style.set_border_width_all(2)
-	_box_style.set_corner_radius_all(4)
+	HudStyle.set_key_relief(_box_style, BOX_RELIEF, BOX_RADIUS)
+	_letter.position.y += HudStyle.face_offset(_box_style)
 
 
 # décale la grande touche (et sa position de repos) vers le bas
@@ -171,6 +175,7 @@ func _explode_box(center: Vector2, key: String):
 	# taille réelle, qui dépasse parfois la boîte
 	label.size = ghost.size.max(label.get_combined_minimum_size())
 	label.position = (ghost.size - label.size) / 2
+	label.position.y += HudStyle.face_offset(style)
 
 	var tween = ghost.create_tween().set_parallel()
 	tween.tween_property(ghost, "scale", Vector2(2.0, 2.0), 0.25).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)

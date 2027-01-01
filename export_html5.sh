@@ -1,16 +1,40 @@
-#!/bin/bash
-# Exporte le jeu en HTML5 (preset « Web ») puis met à jour le zip à publier
-# (ex. itch.io : index.html à la racine du zip).
+#!/usr/bin/env bash
+# Exporte Type to Fight en HTML5 (preset « Web ») puis crée le zip à publier
+# sur itch.io (index.html à la racine du zip).
+# NixOS : se relance tout seul dans nix develop (flake.nix) si godot ou zip manque.
 set -e
 
 cd "$(dirname "$0")"
 
-GODOT="${GODOT:-$(command -v godot || echo "$HOME/bin/godot")}"
+ORIG_ARGS=("$@"); . tools/nix-shell-reenter.sh godot zip
+
 PRESET="Web"
 EXPORT_DIR="export/HTML5"
+# Version du jeu : application/config/version de project.godot
+VERSION="$(sed -n 's/^config\/version="\(.*\)"/\1/p' project.godot)"
 ZIP_NAME="dupotTypeToFight-html5.zip"
 
-# Godot ne doit pas importer (ni réembarquer) les fichiers exportés
+if ! command -v "${GODOT:-}" >/dev/null; then
+	echo "Godot introuvable : définir la variable GODOT" >&2
+	exit 1
+fi
+
+# export_presets.cfg doit contenir le preset « Web »
+if ! grep -q "^name=\"$PRESET\"" export_presets.cfg 2>/dev/null; then
+	echo "Preset « $PRESET » absent de export_presets.cfg : le créer dans Godot (Projet > Exporter)" >&2
+	exit 1
+fi
+
+# Les modèles d'export Web doivent correspondre à la version de Godot
+GODOT_VERSION="$("$GODOT" --version | sed -E "s/^([0-9]+(\.[0-9]+)+\.[a-z0-9]+)\..*/\1/")"
+TEMPLATES="$HOME/.local/share/godot/export_templates/$GODOT_VERSION"
+if [ ! -f "$TEMPLATES/web_nothreads_release.zip" ]; then
+	echo "Modèles d'export Web absents pour Godot $GODOT_VERSION ($TEMPLATES)" >&2
+	exit 1
+fi
+
+# Godot ne doit pas importer (ni embarquer dans le .pck) les fichiers exportés :
+# build web, captures, GIF de démo...
 mkdir -p export
 touch export/.gdignore
 
@@ -24,5 +48,6 @@ mkdir -p "$EXPORT_DIR"
 # le zip est rangé avec l'export, sans s'inclure lui-même
 (cd "$EXPORT_DIR" && rm -f "$ZIP_NAME" && zip -r -q "$ZIP_NAME" . -x "*.import" "$ZIP_NAME")
 
+echo "Version: $VERSION"
 echo "Export : $EXPORT_DIR"
 echo "Zip    : $EXPORT_DIR/$ZIP_NAME ($(du -h "$EXPORT_DIR/$ZIP_NAME" | cut -f1))"

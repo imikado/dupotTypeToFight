@@ -33,3 +33,6 @@ export/Linux/*.x86_64
 export/Linux/snap/*.pck
 export/Linux/snap/*.x86_64
 export/Linux/snap/*.snap
+.claude/skills/*
+.agents/skills/*
+docs/suivi/*

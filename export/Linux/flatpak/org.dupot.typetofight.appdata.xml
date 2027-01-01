@@ -18,13 +18,14 @@
     <ul>
       <li>Supports AZERTY, QWERTY and BÉPO keyboard layouts</li>
       <li>Progressive lessons, from the home keys to the whole keyboard</li>
-      <li>One color per finger: warm colors for the left hand, complementary colors for the right hand</li>
+      <li>One color per finger: warm colors for the left hand, complementary colors for the right
+        hand</li>
       <li>Rhythm-game display: the next key falls in the center of the screen</li>
       <li>Your mistakes come back more often until you master them</li>
       <li>94% accuracy is needed to unlock the next level</li>
     </ul>
     <p>
-      This game was made with Godot 4.7.
+      This game was made with Godot 4.8.
     </p>
   </description>
   <screenshots>
@@ -80,6 +81,15 @@
   </content_rating>
   <releases>
 
+    <release date="2027-01-01" version="1.2.0">
+      <description>
+        <ul>
+          <li>Upgrade to Godot 4.8</li>
+          <li>Graphisms improvment</li>
+
+        </ul>
+      </description>
+    </release>
     <release date="2026-10-29" version="1.1.0">
       <description>
         <ul>

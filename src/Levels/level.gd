@@ -148,6 +148,10 @@ func _unhandled_input(event):
 	if not event is InputEventKey or not event.pressed or event.echo:
 		return
 
+	# Alt + Entrée bascule le plein écran (Godot 4.8) mais arrive aussi jusqu'ici
+	if event.is_action_pressed("ui_toggle_fullscreen"):
+		return
+
 	# pendant la pause, le niveau ne reçoit plus les touches : la reprise au
 	# clavier est gérée par le HUD
 	if event.keycode == KEY_ESCAPE:

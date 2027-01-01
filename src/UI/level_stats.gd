@@ -25,6 +25,7 @@ var _blink_tween: Tween
 func _ready():
 	visible = false
 	modulate.a = 0
+	add_theme_stylebox_override("panel", HudStyle.panel())
 	_bar_fill = _accuracy_bar.get_theme_stylebox("fill").duplicate()
 	_accuracy_bar.add_theme_stylebox_override("fill", _bar_fill)
 

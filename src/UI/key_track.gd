@@ -28,6 +28,11 @@ const SLIDE_SHARPNESS := 14.0
 const TILE_DARKEN := 0.2
 const TILE_DESATURATE := 0.45
 const TILE_ALPHA := 0.65
+# bordure basse des tuiles : 2 px de plus que les autres côtés
+const TILE_RELIEF := 2
+const TILE_RADIUS := 3
+# transparence du fond de la piste
+const BAND_ALPHA := 0.35
 const COLOR_DULL := Color(0.45, 0.45, 0.5)
 const COLOR_CURRENT := Color(1, 1, 1, 0.75)
 const COLOR_WRONG := Color(0.85, 0.1, 0.2)
@@ -48,6 +53,10 @@ const BURST_SIZE := Vector2(3, 3)
 # [{node, enemy, key}]
 var _tiles: Array = []
 var _player = null
+
+
+func _ready():
+	add_theme_stylebox_override("panel", HudStyle.panel(BAND_ALPHA))
 
 
 func set_player(player):
@@ -114,7 +123,7 @@ func pop_key():
 	var style: StyleBoxFlat = tile.get_theme_stylebox("panel")
 	style.bg_color = COLOR_GOOD
 	style.border_color = Color.WHITE
-	style.set_border_width_all(2)
+	_set_tile_border(style, 2)
 
 	var tween = tile.create_tween()
 	tween.tween_property(tile, "scale", Vector2(1.7, 1.7), 0.08).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
@@ -198,8 +207,7 @@ func _create_tile(key: String) -> Panel:
 	var finger_color = _get_tile_color(key)
 	style.bg_color = finger_color.darkened(TILE_DARKEN)
 	style.border_color = finger_color
-	style.set_border_width_all(2)
-	style.set_corner_radius_all(3)
+	_set_tile_border(style, 2)
 	tile.add_theme_stylebox_override("panel", style)
 	tile.modulate.a = TILE_ALPHA
 
@@ -215,6 +223,8 @@ func _create_tile(key: String) -> Panel:
 	label.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	label.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	label.grow_vertical = Control.GROW_DIRECTION_BOTH
+	# centré sur la face de la tuile, au-dessus de la bordure basse
+	label.offset_bottom = -TILE_RELIEF
 	tile.add_child(label)
 	return tile
 
@@ -224,7 +234,12 @@ func _refresh_current():
 		var tile: Panel = _tiles[i].node
 		var style: StyleBoxFlat = tile.get_theme_stylebox("panel")
 		style.border_color = COLOR_CURRENT if i == 0 else _get_tile_color(_tiles[i].key)
-		style.set_border_width_all(3 if i == 0 else 2)
+		_set_tile_border(style, 3 if i == 0 else 2)
+
+
+func _set_tile_border(style: StyleBoxFlat, width: int):
+	style.set_border_width_all(width)
+	HudStyle.set_key_relief(style, width + TILE_RELIEF, TILE_RADIUS)
 
 
 # couleur du doigt, ternie pour que la piste reste discrète

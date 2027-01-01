@@ -15,26 +15,22 @@ const COLOR_OK := Color(0.3, 0.9, 0.4)
 const COLOR_KO := Color(0.95, 0.3, 0.35)
 const TILE_DARKEN := 0.2
 const FLASH_DURATION := 0.35
-const BACKGROUND_MARGIN := 2.0
+const BACKGROUND_MARGIN := 3.0
 
 # touche -> {ok, ko, order (première frappe), last (dernière frappe), flash, flash_color}
 var _stats := {}
 var _counter := 0
 # masqué en mode Arcade : le bilan en direct n'apparaît plus
 var enabled := true
-var _background := StyleBoxFlat.new()
+var _background := HudStyle.panel()
 var _tile_style := StyleBoxFlat.new()
 
 
 func _ready():
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	visible = false
-	_background.bg_color = Color(0.0627451, 0.0862745, 0.2, 0.92)
-	_background.border_color = Color(0.34, 0.39, 0.73)
-	_background.set_border_width_all(1)
-	_background.set_corner_radius_all(5)
 	_tile_style.set_border_width_all(1)
-	_tile_style.set_corner_radius_all(2)
+	HudStyle.set_key_relief(_tile_style)
 
 
 func reset():
@@ -96,7 +92,8 @@ func _draw():
 			_tile_style.border_color = entry.flash_color.lerp(finger_color, 1.0 - flash / FLASH_DURATION)
 		var tile_rect = Rect2(origin, TILE_SIZE)
 		draw_style_box(_tile_style, tile_rect)
-		_draw_text(font, key.to_upper(), tile_rect, Color.WHITE)
+		var face = Rect2(origin + Vector2(0, HudStyle.face_offset(_tile_style)), TILE_SIZE)
+		_draw_text(font, key.to_upper(), face, Color.WHITE)
 
 		var counts_x = origin.x + TILE_SIZE.x + 2
 		_draw_text(font, str(entry.ok), Rect2(counts_x, origin.y, COUNT_WIDTH, TILE_SIZE.y), COLOR_OK)

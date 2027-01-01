@@ -8,27 +8,25 @@
 #
 # Les parties sont reproductibles (temps fixe, graine fixe) : les extraits
 # ci-dessous désignent toujours le même moment. Après un changement de
-# gameplay, vérifier la vidéo et ajuster SEGMENTS si besoin.
+# gameplay, vérifier la vidéo et ajuster promo_segments.sh si besoin.
 #
 # Usage : tools/promo_video.sh [dossier_enregistrements]
 #   dossier_enregistrements : réutilise un enregistrement existant (un
 #   sous-dossier par scénario avec f*.png + f.wav) au lieu de rejouer les parties
-# Dépendances : Godot 4.7, ffmpeg
+# Dépendances : Godot (version du projet), ffmpeg ; NixOS : relance dans nix develop
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
 
-GODOT="${GODOT:-$(command -v godot || echo "$HOME/Apps/Godot_v4.7-stable_linux.x86_64")}"
-USER_DATA="$HOME/.local/share/godot/app_userdata/dupotTypeToFight"
+TOOLS=(ffmpeg)
+# Godot ne sert pas quand on réutilise un enregistrement
+[ -n "${1:-}" ] || TOOLS+=(godot)
+ORIG_ARGS=("$@"); . tools/nix-shell-reenter.sh "${TOOLS[@]}"
+
 FPS=60
-# Extraits : scénario:début:fin (secondes):position verticale de la légende
-# (fraction de la hauteur):légende
-SEGMENTS=(
-	"promo_menu:0.5:4.5::"
-	"promo_training:1:14:0.79:TRAINING : LETTER BY LETTER"
-	"promo_arcade:1:14:0.89:ARCADE : WHOLE WORDS"
-)
+# Extraits communs avec le GIF de promotion
+source tools/promo_segments.sh
 FADE=0.5
 END_CARD=7
 FONT="src/UI/Controls/Shared/Jersey10.ttf"
@@ -46,8 +44,8 @@ calc() { awk "BEGIN { print $1 }"; }
 if [ -n "${1:-}" ]; then
 	RECORD_DIR="$1"
 else
-	if [ ! -x "$GODOT" ]; then
-		echo "Godot introuvable ($GODOT) : définir la variable GODOT" >&2
+	if ! command -v "${GODOT:-}" >/dev/null; then
+		echo "Godot introuvable : définir la variable GODOT" >&2
 		exit 1
 	fi
 	if [ -e override.cfg ]; then
@@ -56,17 +54,8 @@ else
 	fi
 	RECORD_DIR="$WORK_DIR/record"
 
-	# les scénarios modifient les paramètres et la progression : on les
-	# restaure, et on enregistre à partir de données vierges
-	if [ -d "$USER_DATA" ]; then
-		cp -a "$USER_DATA" "$WORK_DIR/user_data"
-	fi
 	cleanup() {
 		rm -f override.cfg
-		rm -rf "$USER_DATA"
-		if [ -d "$WORK_DIR/user_data" ]; then
-			cp -a "$WORK_DIR/user_data" "$USER_DATA"
-		fi
 		rm -rf "$WORK_DIR"
 	}
 
@@ -81,13 +70,19 @@ else
 	EOF
 	for segment in "${SEGMENTS[@]}"; do
 		scenario="${segment%%:*}"
-		rm -rf "$USER_DATA"
 		mkdir -p "$RECORD_DIR/$scenario"
 		echo "Enregistrement : $scenario"
 		# Avec une sortie .png, Godot écrit aussi le son dans f.wav
-		SCENARIO="$scenario" "$GODOT" --path . --fixed-fps "$FPS" \
+		# XDG_DATA_HOME temporaire : données vierges, sauvegarde du joueur intacte
+		XDG_DATA_HOME="$WORK_DIR/data_$scenario" COMPLETE="$WORK_DIR/$scenario.complete" \
+			SCENARIO="$scenario" "$GODOT" --path . --fixed-fps "$FPS" \
 			--write-movie "$RECORD_DIR/$scenario/f.png" \
-			--script res://tools/capture_media.gd >/dev/null 2>&1
+			--script res://tools/capture_media.gd >"$WORK_DIR/godot.log" 2>&1 || true
+		if [ ! -e "$WORK_DIR/$scenario.complete" ]; then
+			tail -20 "$WORK_DIR/godot.log" >&2
+			echo "Partie incomplète ($scenario) : vidéo précédente conservée" >&2
+			exit 1
+		fi
 	done
 	rm -f override.cfg
 fi

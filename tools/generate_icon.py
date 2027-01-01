@@ -25,21 +25,27 @@ root = ROOT
 S = 512
 ORANGE = (0xEE, 0x5F, 0x00, 255)
 
-icon = Image.new("RGBA", (S, S), (0, 0, 0, 0))
-d = ImageDraw.Draw(icon)
-# onglet orange en haut à droite, sous le cercle
-d.rounded_rectangle((224, 0, S - 1, 288), radius=31, fill=ORANGE)
-# cercle blanc avec dégradé horizontal blanc -> bleu très pâle
-circle = Image.new("RGBA", (S, S), (0, 0, 0, 0))
-grad = Image.new("RGBA", (S, S))
+# fond identique aux autres jeux (icon.svg de Save the Sheep, viewBox 148.09) :
+# coin orange (x 64.94, côté 83.15, rx 8.94) sous un cercle plein cadre
+# (centre 74.04/74.11, r 74.05) en dégradé blanc -> bleu très pâle ;
+# dessiné en 4x puis réduit pour des bords lissés
+SS = 4
+B = S * SS
+U = B / 148.09265
+bg = Image.new("RGBA", (B, B), (0, 0, 0, 0))
+ImageDraw.Draw(bg).rounded_rectangle((round(64.941448 * U), 0, B - 1, round(83.151207 * U)), radius=round(8.9396687 * U), fill=ORANGE)
+grad = Image.new("RGBA", (B, B))
 gd = ImageDraw.Draw(grad)
-for x in range(S):
-    t = x / (S - 1)
-    gd.line((x, 0, x, S), fill=(round(255 - (255 - 0xD6) * t), round(255 - (255 - 0xE1) * t), round(255 - (255 - 0xF5) * t), 255))
-mask = Image.new("L", (S, S), 0)
-ImageDraw.Draw(mask).ellipse((6, 18, 494, 506), fill=255)
+for x in range(B):
+    t = x / (B - 1)
+    gd.line((x, 0, x, B), fill=(round(255 - (255 - 0xD6) * t), round(255 - (255 - 0xE1) * t), round(255 - (255 - 0xF5) * t), 255))
+mask = Image.new("L", (B, B), 0)
+cx, cy, r = 74.04 * U, 74.11 * U, 74.05 * U
+ImageDraw.Draw(mask).ellipse((cx - r, cy - r, cx + r, cy + r), fill=255)
+circle = Image.new("RGBA", (B, B), (0, 0, 0, 0))
 circle.paste(grad, (0, 0), mask)
-icon = Image.alpha_composite(icon, circle)
+bg = Image.alpha_composite(bg, circle)
+icon = bg.resize((S, S), Image.LANCZOS)
 # « d » blanc dans l'onglet
 def bold_font(size):
     for path in ["/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",

@@ -25,7 +25,7 @@ const HALO_SPEED := 8.0
 # touche suivante : simple bordure claire
 const COLOR_NEXT_BORDER := Color(1, 1, 1, 0.6)
 # fond sombre derrière les touches, même style que la piste des touches
-const BACKGROUND_MARGIN := 2.0
+const BACKGROUND_MARGIN := 3.0
 
 # touche -> {panel, style}
 var _keys := {}
@@ -33,17 +33,13 @@ var _available: Array = []
 var _current_key := ""
 var _next_key := ""
 var _key_track
-var _background := StyleBoxFlat.new()
+var _background := HudStyle.panel()
 var _halo := StyleBoxFlat.new()
 var _time := 0.0
 
 
 func _ready():
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_background.bg_color = Color(0.0627451, 0.0862745, 0.2, 0.92)
-	_background.border_color = Color(0.34, 0.39, 0.73)
-	_background.set_border_width_all(1)
-	_background.set_corner_radius_all(5)
 	_halo.set_corner_radius_all(3)
 	resized.connect(_layout_keys)
 	_build_keys()
@@ -130,6 +126,7 @@ func _layout_keys():
 		var label: Label = data.label
 		label.size = key_size.max(label.get_combined_minimum_size())
 		label.position = (key_size - label.size) / 2
+		label.position.y += HudStyle.face_offset(data.style)
 	queue_redraw()
 
 
@@ -152,4 +149,8 @@ func _refresh():
 			style.bg_color = COLOR_KEY
 			style.border_color = COLOR_BORDER
 			panel.modulate.a = DIM_ALPHA
+		# set_border_width_all a remis les 4 bordures
+		HudStyle.set_key_relief(style)
+		var label: Label = _keys[key].label
+		label.position.y = (panel.size.y - label.size.y) / 2 + HudStyle.face_offset(style)
 	queue_redraw()

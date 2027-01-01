@@ -1,7 +1,7 @@
-[gd_scene load_steps=10 format=3]
+[gd_scene load_steps=21 format=3]
 
 [ext_resource type="Script" path="res://src/UI/hud.gd" id="1_script"]
-[ext_resource type="Texture2D" path="res://src/UI/Controls/Shared/icon-player.png" id="2_icon"]
+[ext_resource type="Texture2D" path="res://src/UI/Controls/Shared/hud-head.png" id="2_icon"]
 [ext_resource type="PackedScene" path="res://src/UI/key_track.tscn" id="3_track"]
 [ext_resource type="PackedScene" path="res://src/UI/keyboard_overlay.tscn" id="4_keyboard"]
 [ext_resource type="PackedScene" path="res://src/UI/level_stats.tscn" id="5_stats"]
@@ -10,19 +10,63 @@
 [ext_resource type="Script" path="res://src/UI/key_stats_panel.gd" id="9_key_stats"]
 [ext_resource type="Texture2D" path="res://src/UI/Controls/Shared/icon-keyboard.png" id="8_icon_keyboard"]
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_bar_bg"]
-bg_color = Color(0.0627451, 0.0862745, 0.2, 0.8)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0, 0, 0, 1)
+[ext_resource type="Texture2D" path="res://src/UI/Controls/Shared/hud-bar-frame.png" id="10_bar_frame"]
+[ext_resource type="Texture2D" path="res://src/UI/Controls/Shared/hud-bar-fill.png" id="11_bar_fill"]
+[ext_resource type="Texture2D" path="res://src/UI/Controls/Shared/hud-portrait.png" id="12_portrait"]
+[ext_resource type="Texture2D" path="res://src/UI/Controls/Shared/hud-life-panel.png" id="13_life_panel"]
+[ext_resource type="Texture2D" path="res://src/UI/Controls/Shared/hud-heart.png" id="14_heart"]
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_life"]
-bg_color = Color(0.2, 0.76, 0.28, 1)
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_bar_bg"]
+texture = ExtResource("10_bar_frame")
+texture_margin_left = 3.0
+texture_margin_top = 3.0
+texture_margin_right = 3.0
+texture_margin_bottom = 3.0
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_progress"]
-bg_color = Color(0.2, 0.76, 0.28, 1)
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_life"]
+content_margin_left = 2.0
+content_margin_right = 2.0
+texture = ExtResource("11_bar_fill")
+texture_margin_top = 2.0
+texture_margin_bottom = 2.0
+expand_margin_left = -2.0
+expand_margin_top = -2.0
+expand_margin_right = -2.0
+expand_margin_bottom = -2.0
+modulate_color = Color(0.2, 0.76, 0.28, 1)
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_trail"]
+content_margin_left = 2.0
+content_margin_right = 2.0
+texture = ExtResource("11_bar_fill")
+texture_margin_top = 2.0
+texture_margin_bottom = 2.0
+expand_margin_left = -2.0
+expand_margin_top = -2.0
+expand_margin_right = -2.0
+expand_margin_bottom = -2.0
+modulate_color = Color(1, 0.92, 0.75, 1)
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_progress"]
+content_margin_left = 2.0
+content_margin_right = 2.0
+texture = ExtResource("11_bar_fill")
+texture_margin_top = 2.0
+texture_margin_bottom = 2.0
+expand_margin_left = -2.0
+expand_margin_top = -2.0
+expand_margin_right = -2.0
+expand_margin_bottom = -2.0
+modulate_color = Color(1, 0.823529, 0.247059, 1)
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_life_panel"]
+texture = ExtResource("13_life_panel")
+texture_margin_left = 4.0
+texture_margin_top = 4.0
+texture_margin_right = 4.0
+texture_margin_bottom = 4.0
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_none"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_dim"]
 bg_color = Color(0, 0, 0, 0.6)
@@ -31,28 +75,72 @@ bg_color = Color(0, 0, 0, 0.6)
 process_mode = 3
 script = ExtResource("1_script")
 
-[node name="Icon" type="TextureRect" parent="."]
+[node name="LifePanel" type="Panel" parent="."]
+offset_left = 2.0
+offset_top = 2.0
+offset_right = 140.0
+offset_bottom = 34.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxTexture_life_panel")
+
+[node name="IconFrame" type="TextureRect" parent="."]
 offset_left = 4.0
 offset_top = 4.0
-offset_right = 20.0
-offset_bottom = 20.0
+offset_right = 32.0
+offset_bottom = 32.0
+texture = ExtResource("12_portrait")
+
+[node name="Icon" type="TextureRect" parent="."]
+offset_left = 8.0
+offset_top = 8.0
+offset_right = 28.0
+offset_bottom = 28.0
 texture = ExtResource("2_icon")
 
-[node name="LifeBar" type="ProgressBar" parent="."]
-offset_left = 22.0
-offset_top = 8.0
-offset_right = 112.0
-offset_bottom = 16.0
-theme_override_styles/background = SubResource("StyleBoxFlat_bar_bg")
-theme_override_styles/fill = SubResource("StyleBoxFlat_life")
+[node name="LifeHeart" type="TextureRect" parent="."]
+offset_left = 35.0
+offset_top = 14.0
+offset_right = 44.0
+offset_bottom = 22.0
+texture = ExtResource("14_heart")
+
+[node name="LifeTrail" type="ProgressBar" parent="."]
+offset_left = 46.0
+offset_top = 11.0
+offset_right = 136.0
+offset_bottom = 25.0
+theme_override_styles/background = SubResource("StyleBoxTexture_bar_bg")
+theme_override_styles/fill = SubResource("StyleBoxTexture_trail")
 value = 100.0
 show_percentage = false
 
+[node name="LifeBar" type="ProgressBar" parent="."]
+offset_left = 46.0
+offset_top = 11.0
+offset_right = 136.0
+offset_bottom = 25.0
+theme_override_styles/background = SubResource("StyleBoxEmpty_none")
+theme_override_styles/fill = SubResource("StyleBoxTexture_life")
+value = 100.0
+show_percentage = false
+
+[node name="LifeLabel" type="Label" parent="."]
+offset_left = 46.0
+offset_top = 8.0
+offset_right = 136.0
+offset_bottom = 22.0
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 3
+theme_override_font_sizes/font_size = 8
+text = "100"
+horizontal_alignment = 1
+vertical_alignment = 1
+
 [node name="KeyboardButton" type="Button" parent="."]
-offset_left = 116.0
-offset_top = 3.0
-offset_right = 141.0
-offset_bottom = 19.0
+offset_left = 143.0
+offset_top = 10.0
+offset_right = 168.0
+offset_bottom = 26.0
 focus_mode = 0
 tooltip_text = "SHOW_KEYBOARD"
 toggle_mode = true
@@ -103,12 +191,12 @@ anchors_preset = 1
 anchor_left = 1.0
 anchor_right = 1.0
 offset_left = -94.0
-offset_top = 20.0
+offset_top = 18.0
 offset_right = -4.0
-offset_bottom = 24.0
+offset_bottom = 26.0
 grow_horizontal = 0
-theme_override_styles/background = SubResource("StyleBoxFlat_bar_bg")
-theme_override_styles/fill = SubResource("StyleBoxFlat_progress")
+theme_override_styles/background = SubResource("StyleBoxTexture_bar_bg")
+theme_override_styles/fill = SubResource("StyleBoxTexture_progress")
 max_value = 10.0
 show_percentage = false
 
@@ -215,6 +303,21 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_dim")
+
+[node name="Frame" type="Panel" parent="PausePanel"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -76.0
+offset_top = -58.0
+offset_right = 76.0
+offset_bottom = 58.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
 
 [node name="VBoxContainer" type="VBoxContainer" parent="PausePanel"]
 layout_mode = 1

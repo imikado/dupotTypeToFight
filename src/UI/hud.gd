@@ -11,6 +11,16 @@ const COLOR_LIFE_MEDIUM := Color(0.95, 0.55, 0.15)
 const COLOR_LIFE_LOW := Color(0.85, 0.15, 0.25)
 const LIFE_MEDIUM_RATIO := 0.6
 const LIFE_LOW_RATIO := 0.3
+# réactions brèves du bandeau
+const LIFE_FLASH_TIME := 0.15
+const COMBO_POP_SCALE := 1.25
+const COMBO_POP_TIME := 0.15
+# traînée de la vie perdue : attend un peu, puis se vide
+const LIFE_TRAIL_DELAY := 0.15
+const LIFE_TRAIL_TIME := 0.4
+# vie basse : le cœur bat en s'éclairant
+const HEART_BEAT_TIME := 0.4
+const HEART_BEAT_COLOR := Color(1.7, 1.7, 1.7)
 
 @onready var key_track = $KeyTrack
 @onready var keyboard_overlay = $KeyboardOverlay
@@ -21,6 +31,9 @@ const LIFE_LOW_RATIO := 0.3
 @onready var _keyboard_button: Button = $KeyboardButton
 
 @onready var _life_bar: ProgressBar = $LifeBar
+@onready var _life_trail: ProgressBar = $LifeTrail
+@onready var _life_label: Label = $LifeLabel
+@onready var _life_heart: TextureRect = $LifeHeart
 @onready var _score_label: Label = $ScoreLabel
 @onready var _combo_label: Label = $ComboLabel
 @onready var _level_label: Label = $LevelLabel
@@ -32,7 +45,12 @@ const LIFE_LOW_RATIO := 0.3
 @onready var _pause_panel: Control = $PausePanel
 @onready var _resume_button: Button = $PausePanel/VBoxContainer/ResumeButton
 
-var _life_fill: StyleBoxFlat
+var _life_fill: StyleBoxTexture
+var _life_tween: Tween
+var _last_life := 0.0
+var _heart_timer: Timer
+# 0 tant que rien n'est affiché : pas d'effet au premier affichage
+var _multiplier := 0
 # mode Arcade : interface allégée, sans la bande du bas
 var _is_light := false
 
@@ -41,13 +59,22 @@ func _ready():
 	GlobalEvents.player_health_changed.connect(_on_player_health_changed)
 	GlobalEvents.score_changed.connect(_on_score_changed)
 	GlobalEvents.combo_changed.connect(_on_combo_changed)
+	$PausePanel/Frame.add_theme_stylebox_override("panel", HudStyle.panel())
 
 	_life_bar.max_value = GlobalPlayer.get_max_life()
 	_life_bar.value = GlobalPlayer.get_life()
 	# copie du style pour pouvoir changer sa couleur sans toucher à la ressource de la scène
 	_life_fill = _life_bar.get_theme_stylebox("fill").duplicate()
 	_life_bar.add_theme_stylebox_override("fill", _life_fill)
-	_life_fill.bg_color = _get_life_color(GlobalPlayer.get_life())
+	_life_fill.modulate_color = _get_life_color(GlobalPlayer.get_life())
+	_last_life = GlobalPlayer.get_life()
+	_life_trail.max_value = _life_bar.max_value
+	_life_trail.value = _life_bar.value
+	_heart_timer = Timer.new()
+	_heart_timer.wait_time = HEART_BEAT_TIME
+	_heart_timer.timeout.connect(_beat_heart)
+	add_child(_heart_timer)
+	_show_life(_last_life)
 	_on_score_changed(GlobalPlayer.get_score())
 	_on_combo_changed(GlobalPlayer.get_combo())
 	_banner.modulate.a = 0
@@ -115,9 +142,39 @@ func set_paused(paused: bool):
 
 
 func _on_player_health_changed(new_value):
-	var tween = create_tween().set_parallel()
-	tween.tween_property(_life_bar, "value", new_value, 0.25)
-	tween.tween_property(_life_fill, "bg_color", _get_life_color(new_value), 0.25)
+	if _life_tween:
+		_life_tween.kill()
+	_life_tween = create_tween().set_parallel()
+	_life_tween.tween_property(_life_bar, "value", new_value, 0.25)
+	_show_life(new_value)
+	# soin : pas de traînée, elle suit le remplissage
+	if new_value >= _last_life:
+		_life_tween.tween_property(_life_trail, "value", new_value, 0.25)
+	else:
+		_life_tween.tween_property(_life_trail, "value", new_value, LIFE_TRAIL_TIME) \
+			.set_delay(LIFE_TRAIL_DELAY)
+	var color_time := 0.25
+	# coup reçu : le remplissage passe en blanc puis reprend sa teinte
+	if new_value < _last_life:
+		_life_fill.modulate_color = Color.WHITE
+		color_time = LIFE_FLASH_TIME
+	_last_life = new_value
+	_life_tween.tween_property(_life_fill, "modulate_color", _get_life_color(new_value), color_time) \
+		.set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
+
+
+# valeur écrite dans la barre, et battement du cœur quand la vie est basse
+func _show_life(life: float):
+	_life_label.text = str(maxi(roundi(life), 0))
+	if life / _life_bar.max_value > LIFE_LOW_RATIO:
+		_heart_timer.stop()
+		_life_heart.modulate = Color.WHITE
+	elif _heart_timer.is_stopped():
+		_heart_timer.start()
+
+
+func _beat_heart():
+	_life_heart.modulate = HEART_BEAT_COLOR if _life_heart.modulate == Color.WHITE else Color.WHITE
 
 
 func _get_life_color(life: float) -> Color:
@@ -135,7 +192,17 @@ func _on_score_changed(new_value):
 
 func _on_combo_changed(new_value):
 	_combo_label.visible = new_value >= 5
-	_combo_label.text = "combo %d  x%d" % [new_value, GlobalPlayer.get_multiplier()]
+	var multiplier: int = GlobalPlayer.get_multiplier()
+	_combo_label.text = "combo %d  x%d" % [new_value, multiplier]
+	if _multiplier > 0 and multiplier > _multiplier:
+		_pop_combo()
+	_multiplier = multiplier
+
+
+func _pop_combo():
+	_combo_label.pivot_offset = _combo_label.size / 2
+	_combo_label.scale = Vector2.ONE * COMBO_POP_SCALE
+	create_tween().tween_property(_combo_label, "scale", Vector2.ONE, COMBO_POP_TIME)
 
 
 # mode Arcade : on cache la bande du bas (bilan des touches, petit clavier, piste

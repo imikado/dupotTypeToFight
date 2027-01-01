@@ -6,6 +6,7 @@
 [ext_resource type="Texture2D" path="res://src/Actors/Enemies/Spider/spider-attacking01.png" id="tex_attack"]
 [ext_resource type="Texture2D" path="res://src/Actors/Enemies/Spider/spider-damaged.png" id="tex_damaged"]
 [ext_resource type="Texture2D" path="res://src/Actors/Enemies/Spider/spider-died.png" id="tex_died"]
+[ext_resource type="Script" path="res://src/Actors/Shared/shadow.gd" id="9_shadow"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_1"]
 atlas = ExtResource("tex_walking")
@@ -177,6 +178,11 @@ key_count = 2
 damage = 12
 speed = 26.0
 attack_distance = 27.0
+
+[node name="Shadow" type="Node2D" parent="."]
+position = Vector2(1, 31)
+script = ExtResource("9_shadow")
+width = 40
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
 sprite_frames = SubResource("SpriteFrames_main")

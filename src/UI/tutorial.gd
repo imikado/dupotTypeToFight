@@ -74,6 +74,10 @@ func _process(delta):
 func _unhandled_input(event):
 	if not visible or not event is InputEventKey or not event.pressed or event.echo:
 		return
+
+	# Alt + Entrée bascule le plein écran (Godot 4.8) mais arrive aussi jusqu'ici
+	if event.is_action_pressed("ui_toggle_fullscreen"):
+		return
 	if event.keycode in [KEY_SPACE, KEY_ENTER, KEY_KP_ENTER]:
 		GlobalAudio.play("click")
 		_next()

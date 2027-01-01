@@ -6,11 +6,11 @@
 
 **An arcade game to learn touch typing: learn the keys letter by letter in Training, then type whole words in Arcade to strike the enemies.**
 
-Free · All ages · Play in your browser or on Linux · Made with Godot 4.7
+Free · All ages · Play in your browser or on Linux · Made with Godot 4.8
 
 [![itch.io](https://img.shields.io/badge/itch.io-Play%20in%20browser-FA5C5C?logo=itchdotio&logoColor=white)](https://dupot-org.itch.io/type-to-fight)
 [![Flathub](https://img.shields.io/flathub/v/org.dupot.typetofight?logo=flathub&logoColor=white&label=Flathub)](https://flathub.org/apps/org.dupot.typetofight)
-[![Godot 4.7](https://img.shields.io/badge/Godot-4.7-478CBF?logo=godotengine&logoColor=white)](https://godotengine.org)
+[![Godot 4.8](https://img.shields.io/badge/Godot-4.8-478CBF?logo=godotengine&logoColor=white)](https://godotengine.org)
 [![License: LGPL-2.1](https://img.shields.io/badge/License-LGPL--2.1-blue.svg)](LICENSE)
 
 **▶️ [Play now on itch.io](https://dupot-org.itch.io/type-to-fight)** · **🐧 [Get it on Flathub](https://flathub.org/apps/org.dupot.typetofight)**
@@ -119,27 +119,32 @@ The snap package (`org-dupot-typetofight`) is being prepared; its packaging file
 
 ## 🛠️ Build from source
 
-1. Install [Godot 4.7](https://godotengine.org/download).
+1. Install [Godot 4.8](https://godotengine.org/download).
 2. Clone the repository:
    ```bash
    git clone https://github.com/imikado/dupotTypeToFight.git
    ```
 3. Open `project.godot` in Godot and press **F5** to play.
 
-Export presets for **Linux** and **HTML5** are included in `export_presets.cfg`, with helper scripts (they use `godot` from your `PATH`, or the `GODOT` environment variable):
+Export presets for **Linux** and **HTML5** are included in `export_presets.cfg`, with helper scripts (they use `godot` from your `PATH`, or the `GODOT` environment variable, and check that it matches the Godot version of the project; with Nix, `flake.nix` provides the missing tools and the scripts enter `nix develop` by themselves):
 
 | Script | Result |
 |---|---|
 | `./export_html5.sh` | HTML5 export in `export/HTML5/` and `dupotTypeToFight-html5.zip` (the build uploaded to itch.io) |
-| `./update_version.sh` | copies the version of the latest `<release>` of the Flathub appdata into `project.godot` (shown in the menu) and `snapcraft.yaml` |
+| `./update_version.sh` | copies the version of the latest `<release>` of the Flathub appdata into `project.godot` (shown in the menu) and `snapcraft.yaml`; `./update_version.sh X.Y.Z "change"` adds the `<release>` first |
 | `./export_flathub.sh` | `export/Linux/bundle.tar.gz` for the Flathub manifest (pck, icons, appdata, .desktop), with the appdata screenshots pinned to a pushed commit; prints its sha256 |
-| `./build_snap.sh` | exports the Linux build and packs the snap (`--install` to install it locally) |
+| `./build_snap.sh` | exports the Linux build and packs the snap with snapcraft, or with its official image in podman (`--install` to install it locally) |
+| `./upload_snap.sh [channel]` | uploads the last snap built to the Snap Store, after a confirmation (`stable` by default; `--login` to renew the login) |
+| `./generate_media.sh [screenshots\|gif\|video]` | a bot plays a single game, from which the script takes all the screenshots (`export/Linux/screenshots`) and GIFs (`docs/training.gif`, `docs/arcade.gif`, and the captioned promo GIF `export/promo/type_to_fight.gif`, segments in `tools/promo_segments.sh`); needs Godot 4.8 and ffmpeg, opens a game window and keeps your saved progress; `video` runs `tools/promo_video.sh` instead |
 | `python3 tools/generate_icon.py` | regenerates the game icon in the dupot.org style (Flathub sizes, `icon.png`, snap icon) from the player sprite; needs Pillow |
 | `python3 tools/generate_itch_cover.py` | regenerates the itch.io cover image (630x500) in `export/itch/cover.png` from the game assets; needs Pillow |
 | `python3 tools/generate_tutorial_hands.py` | regenerates the pixel art hands of the tutorial (`src/UI/Hands/hand-left.png`, `hand-right.png`); needs Pillow |
+| `python3 tools/generate_scenery.py [names...]` | regenerates the pixel art night sky, grass, trees and bushes of the level background (`src/Levels/Shared`); `--check` verifies the images without writing them; needs Pillow |
+| `python3 tools/generate_hud.py [names...]` | regenerates the pixel art of the HUD (health panel, portrait, head, heart, gauge frames and fill, panel) (`src/UI/Controls/Shared`); `--check` verifies the images without writing them; needs Pillow |
+| `python3 tools/generate_slashes.py [names...]` | regenerates the sword trails of the player attacks (`src/Actors/Players/Player/player-slash-0N.png`); `--check` verifies the images without writing them; needs Pillow |
+| `python3 tools/shade_sprites.py [names...]` | regenerates the shaded character sheets in `src/Actors` (moonlight volume on the player and the enemies) from the untouched originals in `tools/sprites`; edit those originals, not the sheets in `src/Actors`; `--check` verifies the images without writing them; needs Pillow |
 | `python3 tools/generate_sounds.py` | regenerates the 8-bit sound effects (`src/Audio/Sfx`) and the looping music of the menu and the levels (`src/Audio/Music`); no dependency |
-| `tools/capture_media.sh` | regenerates the demo GIFs (`docs/training.gif`, `docs/arcade.gif`) and the screenshots (`export/Linux/screenshots`): a bot plays the game; needs Godot 4.7 and ffmpeg, opens game windows for a few minutes and keeps your saved progress |
-| `tools/promo_video.sh` | records games played by a bot in 1920x1080 with sound and edits the YouTube promo video `export/promo/type_to_fight.mp4` (menu, Training, Arcade, end card with the itch.io link); needs Godot 4.7 and ffmpeg, takes about 8 minutes |
+| `tools/promo_video.sh` | records games played by a bot in 1920x1080 with sound and edits the YouTube promo video `export/promo/type_to_fight.mp4` (segments in `tools/promo_segments.sh`: menu, Training, Arcade, end card with the itch.io link); needs Godot 4.8 and ffmpeg, takes about 8 minutes |
 
 ## 🌍 Translations
 
@@ -148,12 +153,12 @@ Texts live in `src/Locales/translations.csv` (one column per language). To add a
 ## 🗂️ Project structure
 
 - `src/Autoload`: global state (game modes and saved progress, player, Training lessons and finger colors, Arcade word lists, events, transition, sound and music)
-- `src/Actors`: player and enemies (ant, spider, beetle)
-- `src/Levels`: main level and parallax background
+- `src/Actors`: player and enemies (ant, spider, beetle), their ground shadow (`Shared`) and combat effects drawn in code (`Effects`: hit star, dash dust)
+- `src/Levels`: main level and parallax background (wind shader and fireflies in `Shared`)
 - `src/UI`: theme and font, HUD, key lane, center key, keyboards, level results, tutorial, screens (boot, menu with the two game modes, level choice and settings, tutorial, game over)
 - `src/Audio`: sound effects and music (generated by `tools/generate_sounds.py`)
 - `src/Locales`: translations
-- `tools`: Python scripts generating the icon, the itch.io cover, the tutorial hands and the sounds, and the capture script for the GIFs and screenshots
+- `tools`: Python scripts generating the icon, the itch.io cover, the tutorial hands, the level scenery (`generate_scenery.py`), the HUD art (`generate_hud.py`), the sword trails (`generate_slashes.py`), the character shading (`shade_sprites.py`, originals in `tools/sprites`) and the sounds, and the capture script for the GIFs and screenshots
 - `docs`: gameplay GIFs of the two game modes
 - `export/Linux`: Flathub and Snap packaging files, store screenshots
 - `export/itch`: itch.io cover image

@@ -1,14 +1,14 @@
 title: Type to Fight
 name: org-dupot-typetofight
 base: core24
-version: "1.1.0"
+version: "1.2.0"
 summary: Learn to type with ten fingers by fighting enemies
 description: |
   Type to Fight is an arcade game that teaches touch typing.
   Enemies keep coming: type the right key to strike them before they reach you.
   Progressive lessons from the F and J home keys to the whole keyboard (AZERTY and QWERTY),
   one color per finger, and your mistakes come back until you master them.
-  This Game was made with Godot 4.7.2
+  This Game was made with Godot 4.8
 
 grade: stable
 confinement: strict

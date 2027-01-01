@@ -15,6 +15,13 @@ const WORD_LABEL_WIDTH := 80.0
 const COLOR_WORD_TYPED := "#7a8099"
 const COLOR_WORD_NEXT := "#ffd23f"
 
+# éclair blanc de l'ennemi frappé
+const FLASH_DURATION := 0.06
+const FLASH_SHADER := preload("res://src/Actors/Enemies/Shared/flash.gdshader")
+# contact de l'arme : retrait depuis le bord gauche de la zone touchée, et hauteur
+# sous le centre du sprite
+const IMPACT_OFFSET := Vector2(5, 16)
+
 @export var key_count := 1
 # dégâts proches pour tous les ennemis (fourmi 10, araignée 12, scarabée 14) : la
 # difficulté vient surtout du nombre de touches, pas de coups bien plus forts
@@ -151,6 +158,9 @@ func hit():
 	if _state == STATE.DYING:
 		return
 
+	_show_impact()
+	_flash()
+
 	if is_doomed():
 		print('die')
 		_die()
@@ -162,6 +172,26 @@ func hit():
 	_sprite.play("damaged")
 	var tween = create_tween()
 	tween.tween_property(self, "position:x", position.x + 10, 0.1)
+
+
+# étoile au contact de l'arme, plus grande pour le coup mortel ; elle reste sur
+# place quand l'ennemi recule
+func _show_impact():
+	var impact := HitImpact.new()
+	impact.is_lethal = is_doomed()
+	var shape_node: CollisionShape2D = hurt_box.get_child(0)
+	var left = shape_node.position.x - (shape_node.shape as RectangleShape2D).size.x / 2
+	impact.position = (position + Vector2(left, 0) + IMPACT_OFFSET).round()
+	get_parent().add_child(impact)
+
+
+func _flash():
+	var flash := ShaderMaterial.new()
+	flash.shader = FLASH_SHADER
+	_sprite.material = flash
+	var tween = create_tween()
+	tween.tween_interval(FLASH_DURATION)
+	tween.tween_callback(_sprite.set_material.bind(null))
 
 
 func _die():

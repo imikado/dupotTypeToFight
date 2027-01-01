@@ -57,11 +57,12 @@ def frame(path, index, flip=False):
 cover = Image.new("RGBA", (W, H), (0, 50, 74, 255))
 
 # décor : ciel, arbres lointains (assombris), arbres proches, sol, buissons
-cover.alpha_composite(asset("src/Levels/Shared/sky.png").crop((0, 0, W, 120)), (0, 0))
+sky = asset("src/Levels/Shared/sky.png")
+cover.alpha_composite(sky.crop((0, 0, W, sky.height)), (0, 0))
 trees = asset("src/Levels/Shared/background-trees-up.png")
 cover.alpha_composite(tint(trees, 0.55).crop((150, 0, 150 + W, trees.height)), (0, 84))
 cover.alpha_composite(trees.crop((0, 0, W, trees.height)), (0, 100))
-cover.alpha_composite(tiled(asset("src/Levels/Shared/background.png"), 158, W))
+cover.alpha_composite(tiled(asset("src/Levels/Shared/background.png"), 143, W))
 cover.alpha_composite(asset("src/Levels/Shared/background-brushes-down.png").crop((0, 0, W, 18)), (0, 150))
 
 # personnages, les pieds sur la même ligne

@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/usr/bin/env bash
 # Exporte Type to Fight pour Flathub : génère le .pck (preset « Linux ») puis
 # crée export/Linux/bundle.tar.gz (pck + icônes + appdata + desktop) référencé
 # par le manifeste Flathub, et affiche son sha256.
@@ -6,21 +6,29 @@ set -e
 
 cd "$(dirname "$0")"
 
-GODOT="${GODOT:-$(command -v godot || echo "$HOME/Apps/Godot_v4.7-stable_linux.x86_64")}"
+ORIG_ARGS=("$@"); . tools/nix-shell-reenter.sh godot
+
 PRESET="Linux"
 APP_ID="org.dupot.typetofight"
 LINUX_DIR="export/Linux"
 FLATPAK_DIR="$LINUX_DIR/flatpak"
 BUNDLE_DIR="$LINUX_DIR/bundle"
 BUNDLE_TGZ="$LINUX_DIR/bundle.tar.gz"
+ICONS_DIR="export/Linux/flatpak/icons"
 PCK="$LINUX_DIR/dupotTypeToFight.pck"
 
-if [ ! -x "$GODOT" ]; then
-	echo "Godot introuvable ($GODOT) : définir la variable GODOT" >&2
+if ! command -v "${GODOT:-}" >/dev/null; then
+	echo "Godot introuvable : définir la variable GODOT" >&2
 	exit 1
 fi
 
-for f in "$FLATPAK_DIR/$APP_ID.appdata.xml" "$FLATPAK_DIR/$APP_ID.desktop" "$FLATPAK_DIR/icons"; do
+# export_presets.cfg doit contenir le preset « Linux »
+if ! grep -q "^name=\"$PRESET\"" export_presets.cfg 2>/dev/null; then
+	echo "Preset « $PRESET » absent de export_presets.cfg : le créer dans Godot (Projet > Exporter)" >&2
+	exit 1
+fi
+
+for f in "$FLATPAK_DIR/$APP_ID.appdata.xml" "$FLATPAK_DIR/$APP_ID.desktop" "$ICONS_DIR"; do
 	if [ ! -e "$f" ]; then
 		echo "Fichier manquant : $f" >&2
 		exit 1
@@ -31,12 +39,16 @@ done
 # casseraient les liens si les fichiers changent. On les fait pointer sur le
 # dernier commit (déjà poussé) qui a modifié les screenshots.
 APPDATA="$FLATPAK_DIR/$APP_ID.appdata.xml"
-SCREENSHOTS_DIR="$LINUX_DIR/screenshots"
+SCREENSHOTS_DIR="export/Linux/screenshots"
 if [ -n "$(git status --porcelain -- "$SCREENSHOTS_DIR")" ]; then
 	echo "Screenshots modifiés non commités ($SCREENSHOTS_DIR) : commiter et pousser d'abord" >&2
 	exit 1
 fi
 SCREENSHOTS_COMMIT="$(git log -1 --format=%H -- "$SCREENSHOTS_DIR")"
+if [ -z "$SCREENSHOTS_COMMIT" ]; then
+	echo "Aucun screenshot commité ($SCREENSHOTS_DIR) : lancer ./generate_media.sh screenshots puis commiter et pousser" >&2
+	exit 1
+fi
 if [ -z "$(git branch -r --contains "$SCREENSHOTS_COMMIT")" ]; then
 	echo "Le commit $SCREENSHOTS_COMMIT des screenshots n'est pas poussé : git push d'abord" >&2
 	exit 1
@@ -77,7 +89,7 @@ fi
 rm -rf "$BUNDLE_DIR" "$BUNDLE_TGZ"
 mkdir -p "$BUNDLE_DIR/icons"
 cp "$PCK" "$BUNDLE_DIR/"
-cp "$FLATPAK_DIR"/icons/*.png "$BUNDLE_DIR/icons/"
+cp "$ICONS_DIR"/*.png "$BUNDLE_DIR/icons/"
 cp "$FLATPAK_DIR/$APP_ID.appdata.xml" "$BUNDLE_DIR/"
 cp "$FLATPAK_DIR/$APP_ID.desktop" "$BUNDLE_DIR/"
 tar -czf "$BUNDLE_TGZ" -C "$BUNDLE_DIR" .

@@ -1,9 +1,35 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=15 format=3]
 
 [ext_resource type="Texture2D" path="res://src/Levels/Shared/sky.png" id="1_sky"]
 [ext_resource type="Texture2D" path="res://src/Levels/Shared/background-trees-up.png" id="2_trees"]
 [ext_resource type="Texture2D" path="res://src/Levels/Shared/background.png" id="3_ground"]
 [ext_resource type="Texture2D" path="res://src/Levels/Shared/background-brushes-down.png" id="4_brushes"]
+[ext_resource type="Texture2D" path="res://src/Levels/Shared/background-trees-far.png" id="6_trees_far"]
+[ext_resource type="Texture2D" path="res://src/Levels/Shared/background-foreground.png" id="7_foreground"]
+[ext_resource type="Texture2D" path="res://src/Levels/Shared/background-trees-mid.png" id="8_trees_mid"]
+[ext_resource type="Shader" path="res://src/Levels/Shared/wind.gdshader" id="9_wind"]
+
+[sub_resource type="ShaderMaterial" id="wind_trees"]
+shader = ExtResource("9_wind")
+shader_parameter/amplitude = 1.0
+shader_parameter/speed = 0.7
+shader_parameter/wavelength = 310.0
+
+[sub_resource type="ShaderMaterial" id="wind_brushes"]
+shader = ExtResource("9_wind")
+shader_parameter/amplitude = 1.0
+shader_parameter/speed = 1.1
+shader_parameter/wavelength = 155.0
+
+[sub_resource type="ShaderMaterial" id="wind_foreground"]
+shader = ExtResource("9_wind")
+shader_parameter/amplitude = 2.0
+shader_parameter/speed = 1.4
+shader_parameter/wavelength = 248.0
+
+[sub_resource type="Gradient" id="firefly_fade"]
+offsets = PackedFloat32Array(0, 0.3, 0.7, 1)
+colors = PackedColorArray(0.85098, 0.909804, 0.415686, 0, 0.85098, 0.909804, 0.415686, 1, 0.85098, 0.909804, 0.415686, 1, 0.85098, 0.909804, 0.415686, 0)
 
 [node name="Background" type="Node2D"]
 
@@ -22,7 +48,7 @@ repeat_size = Vector2(620, 0)
 
 [node name="TextureRect" type="TextureRect" parent="Sky"]
 offset_right = 620.0
-offset_bottom = 120.0
+offset_bottom = 150.0
 mouse_filter = 2
 texture = ExtResource("1_sky")
 
@@ -31,20 +57,22 @@ scroll_scale = Vector2(0.2, 0)
 repeat_size = Vector2(465, 0)
 
 [node name="TextureRect" type="TextureRect" parent="FarTrees"]
-modulate = Color(0.45, 0.6, 0.7, 1)
-offset_top = 92.0
-offset_right = 620.0
-offset_bottom = 155.0
-scale = Vector2(0.75, 0.75)
-mouse_filter = 2
-texture = ExtResource("2_trees")
-
-[node name="Ground" type="ColorRect" parent="FarTrees"]
-offset_top = 138.0
+offset_top = 90.0
 offset_right = 465.0
-offset_bottom = 152.0
+offset_bottom = 154.0
 mouse_filter = 2
-color = Color(0.0352941, 0.192157, 0.137255, 1)
+texture = ExtResource("6_trees_far")
+
+[node name="MidTrees" type="Parallax2D" parent="."]
+scroll_scale = Vector2(0.35, 0)
+repeat_size = Vector2(640, 0)
+
+[node name="TextureRect" type="TextureRect" parent="MidTrees"]
+offset_top = 89.0
+offset_right = 640.0
+offset_bottom = 153.0
+mouse_filter = 2
+texture = ExtResource("8_trees_mid")
 
 [node name="NearTrees" type="Parallax2D" parent="."]
 scroll_scale = Vector2(0.5, 0)
@@ -54,27 +82,15 @@ repeat_size = Vector2(620, 0)
 offset_top = 90.0
 offset_right = 620.0
 offset_bottom = 153.0
+material = SubResource("wind_trees")
 mouse_filter = 2
 texture = ExtResource("2_trees")
-
-[node name="NearGround" type="Parallax2D" parent="."]
-scroll_scale = Vector2(0.5, 0)
-repeat_size = Vector2(576, 0)
-
-[node name="TextureRect" type="TextureRect" parent="NearGround"]
-modulate = Color(0.7, 0.75, 0.7, 1)
-offset_top = 150.0
-offset_right = 576.0
-offset_bottom = 168.0
-mouse_filter = 2
-texture = ExtResource("3_ground")
-stretch_mode = 1
 
 [node name="Ground" type="Parallax2D" parent="."]
 repeat_size = Vector2(576, 0)
 
 [node name="TextureRect" type="TextureRect" parent="Ground"]
-offset_top = 165.0
+offset_top = 150.0
 offset_right = 576.0
 offset_bottom = 270.0
 mouse_filter = 2
@@ -88,8 +104,29 @@ repeat_size = Vector2(620, 0)
 offset_top = 152.0
 offset_right = 620.0
 offset_bottom = 170.0
+material = SubResource("wind_brushes")
 mouse_filter = 2
 texture = ExtResource("4_brushes")
+
+[node name="Fireflies" type="Parallax2D" parent="."]
+scroll_scale = Vector2(0.5, 0)
+repeat_size = Vector2(480, 0)
+
+[node name="Particles" type="CPUParticles2D" parent="Fireflies"]
+position = Vector2(240, 142.5)
+amount = 12
+lifetime = 6.0
+preprocess = 6.0
+lifetime_randomness = 0.33
+local_coords = true
+emission_shape = 3
+emission_rect_extents = Vector2(240, 22.5)
+direction = Vector2(1, 0)
+spread = 180.0
+gravity = Vector2(0, 0)
+initial_velocity_min = 1.0
+initial_velocity_max = 4.0
+color_ramp = SubResource("firefly_fade")
 
 [node name="Foreground" type="Parallax2D" parent="."]
 z_index = 10
@@ -97,10 +134,9 @@ scroll_scale = Vector2(1.5, 0)
 repeat_size = Vector2(1240, 0)
 
 [node name="TextureRect" type="TextureRect" parent="Foreground"]
-modulate = Color(0.35, 0.4, 0.35, 1)
 offset_top = 196.0
-offset_right = 620.0
-offset_bottom = 214.0
-scale = Vector2(2, 2)
+offset_right = 1240.0
+offset_bottom = 232.0
+material = SubResource("wind_foreground")
 mouse_filter = 2
-texture = ExtResource("4_brushes")
+texture = ExtResource("7_foreground")
